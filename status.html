@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>فحص المزامنة</title>
+<style>
+body{font-family:Arial,sans-serif;background:#1a0f09;color:#fff8ee;padding:24px;line-height:2}
+h1{color:#d4a853}
+div{background:#2a180e;border:1px solid #d4a85355;padding:12px;margin:10px 0;border-radius:12px;word-break:break-all}
+.ok{color:#57d6b4}.bad{color:#ff8f9c}
+</style>
+</head>
+<body>
+<h1>فحص مزامنة التابلت</h1>
+<div id="out">جارٍ الفحص...</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+(async function(){
+  const out=document.getElementById('out');
+  const rows=[];
+  const add=(k,v,ok)=>rows.push('<b>'+k+':</b> <span class="'+(ok?'ok':'bad')+'">'+v+'</span>');
+  try{
+    add('الرابط',location.href,true);
+    add('دعم Firebase SDK',!!window.firebase,!!window.firebase);
+    const raw=localStorage.getItem('liberta_firebase_config');
+    add('إعدادات Firebase محفوظة',raw?('نعم / projectId='+(JSON.parse(raw).projectId||'?')):'لا',!!raw);
+    const local=localStorage.getItem('liberta_menu_v1');
+    let localCount='-';
+    if(local){try{localCount=(JSON.parse(local).products||[]).length}catch(e){localCount='خطأ'}}
+    add('منتجات محفوظة محلياً',localCount,localCount!=='-');
+    const reg=await navigator.serviceWorker.getRegistration();
+    add('Service Worker',reg?(reg.active?'نشط':'موجود'):'غير موجود',!!reg);
+    if(raw && window.firebase){
+      try{
+        if(!firebase.apps.length) firebase.initializeApp(JSON.parse(raw));
+        const db=firebase.firestore();
+        const main=await db.collection('menu').doc('main').get();
+        const prods=await db.collection('menu').doc('main').collection('products').get();
+        add('اتصال Firestore','نجح',true);
+        add('منتجات في السحابة',prods.size,prods.size>0);
+        add('آخر تحديث سحابي',main.exists&&main.data().__cloudAt?new Date(main.data().__cloudAt).toLocaleString():'-',true);
+      }catch(e){add('اتصال Firestore','فشل: '+(e&&e.message?e.message:e),false)}
+    }
+  }catch(e){add('خطأ عام',e&&e.message?e.message:e,false)}
+  out.innerHTML=rows.join('<br>');
+})();
+</script>
+</body>
+</html>

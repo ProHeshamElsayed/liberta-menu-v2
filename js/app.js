@@ -8,7 +8,30 @@
 
   const $ = (id) => document.getElementById(id);
 
-  document.addEventListener('DOMContentLoaded', init);
+  document.addEventListener('DOMContentLoaded', async () => {
+    if (await fixTablet()) return;
+    init();
+  });
+
+  // رابط إصلاح للتابلت: يمسح الكاش والـ Service Worker ويحفظ إعداد Firebase ثم يعيد التحميل.
+  async function fixTablet() {
+    if (!/[?&]fix=1/.test(location.search)) return false;
+    try { if (window.LIBERTA_FB) window.LIBERTA_FB.consumeSetup(); } catch (e) {}
+    try {
+      if (window.caches) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map(k => caches.delete(k)));
+      }
+    } catch (e) {}
+    try {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r => r.unregister()));
+    } catch (e) {}
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    history.replaceState({}, '', location.pathname);
+    location.reload();
+    return true;
+  }
 
   function init() {
     applyTheme();
