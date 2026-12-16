@@ -17,6 +17,38 @@
     renderProducts();
     bindUI();
     initFirebase();
+    initAutoUpdate();
+  }
+
+  // فحص تلقائي لأي نسخة جديدة: لو الملفات اتغيرت، التطبيق يعمل reload لوحده.
+  function initAutoUpdate() {
+    const KEY = 'liberta_v2_build';
+    let checking = false;
+    const check = async () => {
+      if (checking) return;
+      checking = true;
+      try {
+        const urls = ['index.html', 'css/style.css', 'js/app.js'];
+        const parts = await Promise.all(urls.map(u =>
+          fetch(u + '?u=' + Date.now(), { cache: 'no-store' }).then(r => r.text()).catch(() => '')
+        ));
+        let hash = 0;
+        const all = parts.join('');
+        for (let i = 0; i < all.length; i++) hash = ((hash << 5) - hash + all.charCodeAt(i)) | 0;
+        const id = String(hash);
+        const prev = localStorage.getItem(KEY);
+        if (prev && prev !== id) {
+          localStorage.setItem(KEY, id);
+          location.reload();
+          return;
+        }
+        if (!prev) localStorage.setItem(KEY, id);
+      } catch (e) {}
+      checking = false;
+    };
+    check();
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+    window.addEventListener('focus', check);
   }
 
   function applyTheme() {
