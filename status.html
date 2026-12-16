@@ -14,9 +14,23 @@ div{background:#2a180e;border:1px solid #d4a85355;padding:12px;margin:10px 0;bor
 <body>
 <h1>فحص مزامنة التابلت</h1>
 <div id="out">جارٍ الفحص...</div>
+<div style="margin-top:18px">
+  <button id="fixBtn" style="padding:14px 18px;border:none;border-radius:12px;background:#d4a853;color:#2a1309;font-weight:800;font-size:1rem">تفعيل Firebase على هذا الجهاز</button>
+  <p style="color:#d8bfa2;font-size:.85rem">اضغطه مرة واحدة، وبعدين ارجع للمنيو.</p>
+  <div id="fixMsg" style="margin-top:8px"></div>
+</div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
+document.getElementById('fixBtn').addEventListener('click',function(){
+  var cfg={apiKey:"AIzaSyC_l2M4HBm7BN2cbww88xV93xJOikSUI_8",authDomain:"liberta-menu.firebaseapp.com",projectId:"liberta-menu",storageBucket:"liberta-menu.firebasestorage.app",messagingSenderId:"240731268258",appId:"1:240731268258:web:175f2035f3113875b363fb",measurementId:"G-RJ9S3BQSN5"};
+  try{
+    localStorage.setItem('liberta_firebase_config',JSON.stringify(cfg));
+    try{localStorage.removeItem('liberta_menu_v1')}catch(e){}
+    document.getElementById('fixMsg').innerHTML='<span class="ok">تم الحفظ ✓ — ارجع للمنيو الآن</span>';
+  }catch(e){document.getElementById('fixMsg').innerHTML='<span class="bad">فشل الحفظ: '+e.message+'</span>'}
+});
+
 (async function(){
   const out=document.getElementById('out');
   const rows=[];
