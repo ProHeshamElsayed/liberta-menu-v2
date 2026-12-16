@@ -1,66 +1,93 @@
-/* Liberta Cafe — منيو فقط (النسخة الجديدة) */
+/* Liberta Cafe — منيو فقط (النسخة الجديدة) بنفس نظام المنيو القديم */
 :root{
-  --bg:#2a1309;
-  --bg-soft:#3a1b0d;
-  --card:#4a2212;
+  --bg:#3a1b0d;
+  --bg-soft:#45210f;
+  --bg-card:#4a2212;
   --gold:#fff1d4;
-  --gold-2:#d4a853;
+  --gold-deep:#e8cfa0;
   --text:#fff8ee;
-  --muted:#d8bfa2;
-  --line:rgba(212,168,83,.28);
+  --muted:#eadbc4;
+  --line:rgba(255,241,212,.18);
+  --line-strong:rgba(255,241,212,.45);
+  --shadow:0 20px 60px rgba(0,0,0,.35);
   --font:'Cairo',system-ui,sans-serif;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;font-family:var(--font);color:var(--text);background:radial-gradient(circle at 50% -10%,rgba(212,168,83,.16),transparent 45%),var(--bg);line-height:1.6;-webkit-font-smoothing:antialiased}
-img{max-width:100%;display:block}
+body{margin:0;font-family:var(--font);color:var(--text);background:radial-gradient(circle at 50% -10%,rgba(212,168,83,.16),transparent 45%),var(--bg);line-height:1.7;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block;image-rendering:auto;-webkit-backface-visibility:hidden;backface-visibility:hidden}
 button,input{font-family:inherit}
 button{cursor:pointer}
 
-/* الشعار في المنتصف أعلى */
-.brand{display:flex;justify-content:center;padding:42px 16px 26px}
-.brand img{width:170px;height:170px;object-fit:contain;filter:drop-shadow(0 12px 34px rgba(212,168,83,.35))}
+/* الشعار في المنتصف أعلى — نفس شعار الكافيه */
+.brand{display:flex;justify-content:center;padding:44px 16px 26px;position:relative;z-index:1}
+.brand img{width:180px;height:180px;object-fit:contain;filter:drop-shadow(0 8px 24px rgba(0,0,0,.22))}
 
-.menu-wrap{max-width:1200px;margin:0 auto;padding:0 18px 80px}
+.menu-wrap{max-width:1240px;margin:0 auto;padding:0 18px 90px;position:relative;z-index:1}
 
 /* بحث */
 .search-wrap{position:relative;margin-bottom:22px}
-.search-wrap i{position:absolute;inset-inline-start:18px;top:50%;transform:translateY(-50%);color:var(--gold-2);font-size:1rem}
-.search-wrap input{width:100%;padding:15px 18px 15px 48px;padding-inline-start:48px;border-radius:16px;border:1px solid var(--line);background:rgba(255,241,212,.07);color:var(--text);font-size:.95rem;outline:none;transition:.25s}
-.search-wrap input:focus{border-color:var(--gold-2);box-shadow:0 0 0 3px rgba(212,168,83,.12)}
-.search-wrap input::placeholder{color:#b99b7c}
+.search-wrap i{position:absolute;inset-inline-start:18px;top:50%;transform:translateY(-50%);color:var(--gold);font-size:1rem}
+.search-wrap input{width:100%;padding:15px 18px 15px 48px;padding-inline-start:48px;border-radius:14px;border:1px solid var(--line-strong);background:rgba(255,241,212,.08);color:var(--text);font-size:.95rem;outline:none;transition:.25s}
+.search-wrap input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,241,212,.1)}
+.search-wrap input::placeholder{color:var(--muted);opacity:.8}
 
 /* أقسام المنيو */
-.category-tabs{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 18px;scrollbar-width:none}
+.category-tabs{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 24px;scrollbar-width:none}
 .category-tabs::-webkit-scrollbar{display:none}
-.category-btn{flex:0 0 auto;border:1px solid var(--line);background:rgba(255,241,212,.06);color:var(--gold);padding:10px 18px;border-radius:99px;font-weight:800;font-size:.9rem;display:inline-flex;align-items:center;gap:8px;transition:.25s;white-space:nowrap}
-.category-btn:hover{background:rgba(212,168,83,.18);transform:translateY(-2px)}
-.category-btn.active{background:linear-gradient(135deg,var(--gold-2),var(--gold));color:#2a1309;border-color:transparent;box-shadow:0 8px 24px rgba(212,168,83,.25)}
+.category-btn{flex:0 0 auto;border:1px solid var(--line);background:rgba(255,241,212,.08);color:var(--gold);padding:10px 18px;border-radius:99px;font-weight:700;font-size:.95rem;display:inline-flex;align-items:center;gap:8px;transition:.3s;white-space:nowrap}
+.category-btn:hover{opacity:1;background:rgba(255,241,212,.14)}
+.category-btn.active{background:linear-gradient(135deg,var(--gold),var(--gold-deep));color:#4e240f;border-color:transparent;box-shadow:0 8px 24px rgba(255,241,212,.28)}
 
-/* المنتجات */
-.products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px}
-.product-card{background:linear-gradient(160deg,rgba(74,34,18,.92),rgba(42,19,9,.92));border:1px solid var(--line);border-radius:22px;overflow:hidden;transition:.3s;position:relative}
-.product-card:hover{transform:translateY(-6px);border-color:var(--gold-2);box-shadow:0 18px 40px rgba(0,0,0,.35)}
-.product-card .media{width:100%;height:160px;overflow:hidden;background:#3a1b0d}
-.product-card .media img{width:100%;height:100%;object-fit:cover;transition:.5s}
-.product-card:hover .media img{transform:scale(1.06)}
-.product-card .body{padding:16px}
-.product-card h3{margin:0 0 6px;font-size:1.05rem;font-weight:900}
-.product-card p{margin:0 0 14px;font-size:.82rem;color:var(--muted);line-height:1.7;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.product-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px}
-.badge{background:rgba(212,168,83,.18);color:var(--gold);border:1px solid var(--line);border-radius:99px;padding:4px 10px;font-size:.7rem;font-weight:800}
-.price{color:var(--gold);font-weight:900;font-size:1rem;white-space:nowrap}
-.cat-line{font-size:.74rem;color:var(--gold-2);margin-bottom:8px}
+/* شبكة المنيو — نفس نظام المنيو القديم (3 أعمدة) */
+.products-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
 
-@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+/* Product Card — مطابق للمنيو القديم */
+.product-card{
+  background:var(--bg-card);
+  border:1px solid var(--line);
+  border-radius:22px;
+  overflow:hidden;
+  height:100%;
+  transition:all .4s ease;
+  cursor:pointer;
+  position:relative;
+}
+.product-card:hover{transform:translateY(-8px);box-shadow:var(--shadow);border-color:var(--line-strong)}
+.product-media{position:relative;aspect-ratio:4/4.4;overflow:hidden;background:#4e240f}
+.product-img{width:100%;height:100%;object-fit:cover;transition:transform .7s ease,filter .5s ease;filter:saturate(.9) contrast(1.04) brightness(.96);cursor:zoom-in}
+.product-card:hover .product-img{transform:scale(1.07);filter:saturate(1.05) contrast(1.06) brightness(1)}
+.product-media::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(58,27,13,.55) 100%);pointer-events:none}
+.product-badge{position:absolute;top:14px;right:14px;z-index:2;padding:7px 14px;background:linear-gradient(135deg,var(--gold),var(--gold-deep));color:#4e240f;font-size:.72rem;font-weight:800;border-radius:10px;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.product-body{padding:18px 18px 20px}
+.product-cat{display:inline-block;color:var(--gold);font-size:.75rem;font-weight:800;letter-spacing:.5px;margin-bottom:8px}
+.product-name{font-size:1.2rem;font-weight:800;color:var(--text);margin:0 0 8px;line-height:1.4}
+.product-desc{font-size:.86rem;color:var(--muted);line-height:1.8;margin:0 0 16px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:3.1em}
+.product-footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.product-price{font-size:1.25rem;font-weight:900;color:var(--gold)}
+.product-price small{font-size:.75rem;font-weight:700;color:var(--muted);margin-right:4px}
+.product-action{width:42px;height:42px;border-radius:12px;background:rgba(255,241,212,.1);border:1px solid var(--line);color:var(--gold);display:flex;align-items:center;justify-content:center;transition:.3s;flex-shrink:0}
+.product-card:hover .product-action{background:var(--gold);color:#4e240f;border-color:var(--gold)}
+.reveal{animation:fadeUp .5s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
 .empty-state{display:none;text-align:center;padding:70px 20px;color:var(--muted)}
 .empty-state.show{display:block}
-.empty-state i{font-size:2.5rem;color:var(--gold-2);margin-bottom:12px}
+.empty-state i{font-size:2.5rem;color:var(--gold);margin-bottom:12px}
 
+/* Lightbox */
+.lightbox{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;background:rgba(15,7,3,.92);padding:30px;backdrop-filter:blur(8px)}
+.lightbox.show{display:flex}
+.lightbox figure{margin:0;max-width:min(92vw,1000px);text-align:center}
+.lightbox img{max-height:82vh;width:auto;border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.lightbox figcaption{margin-top:14px;color:var(--gold);font-weight:800;font-size:1.05rem}
+.lightbox-close{position:absolute;top:20px;left:24px;width:46px;height:46px;border-radius:50%;border:1px solid var(--line-strong);background:rgba(255,241,212,.1);color:var(--gold);font-size:1.1rem}
+
+@media(max-width:992px){.products-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:576px){
-  .brand{padding:28px 12px 18px}
-  .brand img{width:132px;height:132px}
+  .brand{padding:28px 12px 20px}
+  .brand img{width:140px;height:140px}
   .menu-wrap{padding:0 12px 60px}
-  .products-grid{grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:14px}
-  .product-card .media{height:130px}
+  .products-grid{grid-template-columns:1fr;gap:18px}
+  .product-media{aspect-ratio:4/3.6}
 }

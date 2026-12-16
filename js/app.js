@@ -1,4 +1,4 @@
-/* Liberta Cafe — منيو فقط (النسخة الجديدة) */
+/* Liberta Cafe — منيو فقط (النسخة الجديدة) بنظام البطاقات القديم */
 (function () {
   'use strict';
 
@@ -16,8 +16,6 @@
     renderCategories();
     renderProducts();
     bindUI();
-    initReveal();
-    window.__hideLoader && setTimeout(window.__hideLoader, 250);
     initFirebase();
   }
 
@@ -31,7 +29,8 @@
 
   function renderLogo() {
     const el = $('brandLogo');
-    if (el) el.src = 'assets/logo.svg';
+    // الشعار الأصلي للكافيه كما هو تمامًا — بدون أي تعديل.
+    if (el) el.src = (data.cafe && data.cafe.logo) || 'assets/logo.png';
   }
 
   function escapeHtml(str) {
@@ -39,7 +38,6 @@
       .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
       .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
   }
-
   function escapeAttr(str) { return escapeHtml(str); }
 
   function renderCategories() {
@@ -65,20 +63,33 @@
     });
 
     $('emptyState').classList.toggle('show', items.length === 0);
-    grid.innerHTML = items.map(p => `
-      <article class="product-card">
-        <div class="media"><img src="${escapeAttr(p.image)}" alt="${escapeAttr(p.name)}" loading="lazy"></div>
-        <div class="body">
-          <div class="product-top">
-            <span class="price">${escapeHtml(formatPrice(data, p.price))}</span>
-            ${p.badge ? `<span class="badge">${escapeHtml(p.badge)}</span>` : ''}
+    grid.innerHTML = items.map((p, i) => `
+      <article class="product-card reveal" style="transition-delay:${Math.min(i,8)*0.05}s" data-id="${escapeAttr(p.id)}">
+        <div class="product-media">
+          <img class="product-img" src="${escapeAttr(p.image)}" alt="${escapeAttr(p.name)}" loading="lazy">
+          ${p.badge ? `<span class="product-badge">${escapeHtml(p.badge)}</span>` : ''}
+        </div>
+        <div class="product-body">
+          <span class="product-cat"><i class="fa-solid ${escapeAttr(catIcon(p.category))}"></i> ${escapeHtml(getCategoryName(data, p.category))}</span>
+          <h3 class="product-name">${escapeHtml(p.name)}</h3>
+          <p class="product-desc">${escapeHtml(p.description || '')}</p>
+          <div class="product-footer">
+            <div class="product-price">${Number(p.price)||0} <small>${escapeHtml(data.cafe.currency||'ر.س')}</small></div>
+            <span class="product-action"><i class="fa-solid fa-arrow-left"></i></span>
           </div>
-          <div class="cat-line"><i class="fa-solid ${escapeAttr(catIcon(p.category))}"></i> ${escapeHtml(getCategoryName(data, p.category))}</div>
-          <h3>${escapeHtml(p.name)}</h3>
-          <p>${escapeHtml(p.description || '')}</p>
         </div>
       </article>
     `).join('');
+
+    grid.querySelectorAll('.product-card').forEach(card => {
+      const open = () => {
+        const p = (data.products || []).find(x => x.id === card.dataset.id);
+        if (p) openLightbox(p.image, p.name);
+      };
+      card.addEventListener('click', open);
+      const img = card.querySelector('.product-img');
+      if (img) img.addEventListener('click', (e) => { e.stopPropagation(); open(); });
+    });
   }
 
   function catIcon(id) {
@@ -86,18 +97,31 @@
     return c ? (c.icon || 'fa-mug-hot') : 'fa-mug-hot';
   }
 
+  function openLightbox(src, caption) {
+    const box = $('lightbox');
+    if (!box) return;
+    $('lightboxImage').src = src;
+    $('lightboxImage').alt = caption || '';
+    $('lightboxCaption').textContent = caption || '';
+    box.classList.add('show');
+    box.setAttribute('aria-hidden', 'false');
+  }
+  function closeLightbox() {
+    const box = $('lightbox');
+    if (!box) return;
+    box.classList.remove('show');
+    box.setAttribute('aria-hidden', 'true');
+    $('lightboxImage').src = '';
+  }
+
   function bindUI() {
     $('menuSearch').addEventListener('input', (e) => {
       searchTerm = e.target.value;
       renderProducts();
     });
-  }
-
-  function initReveal() {
-    document.querySelectorAll('.product-card').forEach((el, i) => {
-      el.style.animation = `fadeUp .4s ease both`;
-      el.style.animationDelay = Math.min(i * 25, 400) + 'ms';
-    });
+    $('lightboxClose')?.addEventListener('click', closeLightbox);
+    $('lightbox')?.addEventListener('click', (e) => { if (e.target.id === 'lightbox') closeLightbox(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLightbox(); });
   }
 
   function applyCloud(next) {

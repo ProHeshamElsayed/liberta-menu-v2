@@ -19,22 +19,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
-  <style>
-    /* Loader فوري: شعار فقط على نفس لون التطبيق */
-    .site-loader{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:radial-gradient(circle at 50% 30%,#5a2a12,#2a1309 60%,#160a05);transition:opacity .5s ease,visibility .5s ease}
-    .site-loader.hidden{opacity:0;visibility:hidden;pointer-events:none}
-    .site-loader img{width:150px;height:150px;object-fit:contain;animation:pulse 2s ease-in-out infinite}
-    @keyframes pulse{0%,100%{transform:scale(.95);opacity:.85}50%{transform:scale(1.05);opacity:1}}
-  </style>
 </head>
 <body>
-  <div class="site-loader" id="siteLoader"><img src="assets/logo.svg" alt=""></div>
-  <script>
-    window.__hideLoader=function(){var l=document.getElementById('siteLoader');if(l){l.classList.add('hidden');setTimeout(function(){l.style.display='none';},600);}};
-    window.addEventListener('load',function(){setTimeout(window.__hideLoader,350);});
-    setTimeout(window.__hideLoader,2500);
-  </script>
-
   <header class="brand">
     <img id="brandLogo" src="assets/logo.png" alt="ليبيرتا">
   </header>
@@ -54,6 +40,11 @@
       <p>لا توجد أصناف مطابقة لبحثك</p>
     </div>
   </main>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button type="button" class="lightbox-close" id="lightboxClose" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button>
+    <figure><img id="lightboxImage" src="" alt=""><figcaption id="lightboxCaption"></figcaption></figure>
+  </div>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
