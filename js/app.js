@@ -136,14 +136,17 @@
       </article>
     `).join('');
 
-    grid.querySelectorAll('.product-card').forEach(card => {
+grid.querySelectorAll('.product-card').forEach(card => {
+      const p = (data.products || []).find(x => x.id === card.dataset.id);
       const open = () => {
-        const p = (data.products || []).find(x => x.id === card.dataset.id);
-        if (p) openLightbox(p.image, p.name);
+        if (p) {
+          openProductModal(p);
+          openLightbox(p.image, p.name);
+        }
       };
       card.addEventListener('click', open);
       const img = card.querySelector('.product-img');
-      if (img) img.addEventListener('click', (e) => { e.stopPropagation(); open(); });
+      if (img) img.addEventListener('click', (e) => { e.stopPropagation(); openLightbox(p ? p.image : ''); });
     });
   }
 
@@ -167,6 +170,27 @@
     box.classList.remove('show');
     box.setAttribute('aria-hidden', 'true');
     $('lightboxImage').src = '';
+  }
+
+  // Product Details Modal
+  function openProductModal(p) {
+    const modal = $('productModal');
+    if (!modal) return;
+    $('pmImage').src = p.image || '';
+    $('pmImage').alt = p.name || '';
+    $('pmTitle').textContent = p.name || '';
+    $('pmDesc').textContent = p.description || '';
+    const catName = getCategoryName(data, p.category);
+    $('pmCategory').innerHTML = `<i class="fa-solid ${catIcon(p.category)}"></i> ${catName}`;
+    $('pmPrice').innerHTML = `${Number(p.price)||0} <small>${escapeHtml(data.cafe?.currency||'ر.س')}</small>`;
+    modal.setAttribute('aria-hidden', 'false');
+    modal.classList.add('show');
+  }
+  function closeProductModal() {
+    const modal = $('productModal');
+    if (!modal) return;
+    modal.classList.remove('show');
+    setTimeout(() => modal.setAttribute('aria-hidden', 'true'), 350);
   }
 
   function bindUI() {
