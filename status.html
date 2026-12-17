@@ -27,7 +27,8 @@ document.getElementById('fixBtn').addEventListener('click',function(){
   try{
     localStorage.setItem('liberta_firebase_config',JSON.stringify(cfg));
     try{localStorage.removeItem('liberta_menu_v1')}catch(e){}
-    document.getElementById('fixMsg').innerHTML='<span class="ok">تم الحفظ ✓ — ارجع للمنيو الآن</span>';
+    document.getElementById('fixMsg').innerHTML='<span class="ok">تم الحفظ ✓ — جارٍ فتح المنيو...</span>';
+    setTimeout(function(){ location.href='./index.html?sync=1'; },700);
   }catch(e){document.getElementById('fixMsg').innerHTML='<span class="bad">فشل الحفظ: '+e.message+'</span>'}
 });
 
