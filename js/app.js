@@ -136,17 +136,11 @@
       </article>
     `).join('');
 
-grid.querySelectorAll('.product-card').forEach(card => {
-      const p = (data.products || []).find(x => x.id === card.dataset.id);
-      const open = () => {
-        if (p) {
-          openProductModal(p);
-          openLightbox(p.image, p.name);
-        }
-      };
-      card.addEventListener('click', open);
-      const img = card.querySelector('.product-img');
-      if (img) img.addEventListener('click', (e) => { e.stopPropagation(); openLightbox(p ? p.image : ''); });
+    grid.querySelectorAll('.product-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const p = (data.products || []).find(x => x.id === card.dataset.id);
+        if (p) openProductModal(p);
+      });
     });
   }
 
@@ -157,40 +151,51 @@ grid.querySelectorAll('.product-card').forEach(card => {
 
   function openLightbox(src, caption) {
     const box = $('lightbox');
-    if (!box) return;
+    if (!box || !src) return;
     $('lightboxImage').src = src;
     $('lightboxImage').alt = caption || '';
     $('lightboxCaption').textContent = caption || '';
     box.classList.add('show');
     box.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('lightbox-open');
   }
   function closeLightbox() {
     const box = $('lightbox');
     if (!box) return;
     box.classList.remove('show');
     box.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('lightbox-open');
     $('lightboxImage').src = '';
   }
 
-  // Product Details Modal
+  // Product Details Modal (زي القديم بالظبط)
+  let currentModalProduct = null;
   function openProductModal(p) {
     const modal = $('productModal');
-    if (!modal) return;
+    if (!modal || !p) return;
+    currentModalProduct = p;
     $('pmImage').src = p.image || '';
     $('pmImage').alt = p.name || '';
     $('pmTitle').textContent = p.name || '';
     $('pmDesc').textContent = p.description || '';
     const catName = getCategoryName(data, p.category);
-    $('pmCategory').innerHTML = `<i class="fa-solid ${catIcon(p.category)}"></i> ${catName}`;
+    $('pmCategory').innerHTML = `<i class="fa-solid ${catIcon(p.category)}"></i> ${escapeHtml(catName)}`;
     $('pmPrice').innerHTML = `${Number(p.price)||0} <small>${escapeHtml(data.cafe?.currency||'ر.س')}</small>`;
-    modal.setAttribute('aria-hidden', 'false');
+    const badge = $('pmBadge');
+    if (badge) {
+      if (p.badge) { badge.textContent = p.badge; badge.classList.add('show'); }
+      else { badge.textContent = ''; badge.classList.remove('show'); }
+    }
     modal.classList.add('show');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('modal-open');
   }
   function closeProductModal() {
     const modal = $('productModal');
     if (!modal) return;
     modal.classList.remove('show');
-    setTimeout(() => modal.setAttribute('aria-hidden', 'true'), 350);
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('modal-open');
   }
 
   function bindUI() {
@@ -200,7 +205,21 @@ grid.querySelectorAll('.product-card').forEach(card => {
     });
     $('lightboxClose')?.addEventListener('click', closeLightbox);
     $('lightbox')?.addEventListener('click', (e) => { if (e.target.id === 'lightbox') closeLightbox(); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLightbox(); });
+
+    // Product modal
+    $('productModal')?.addEventListener('click', (e) => {
+      if (e.target.id === 'productModal' || e.target.closest('[data-close-modal="true"]')) closeProductModal();
+    });
+    $('pmImageWrap')?.addEventListener('click', () => {
+      if (currentModalProduct && currentModalProduct.image) openLightbox(currentModalProduct.image, currentModalProduct.name);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeLightbox();
+        closeProductModal();
+      }
+    });
   }
 
   function applyCloud(next) {
